@@ -21,6 +21,13 @@ function getAppEnvMode(): z.infer<typeof AppEnvSchema> {
   return AppEnvSchema.catch("development").parse(raw);
 }
 
+function getVercelEnvUrl(): string | undefined {
+  const host =
+    emptyToUndefined(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+    emptyToUndefined(process.env.VERCEL_URL);
+  return host ? `https://${host}` : undefined;
+}
+
 const PublicEnvSchema = z.object({
   appEnv: AppEnvSchema,
   siteUrl: z.url(),
@@ -42,29 +49,37 @@ export type PublicEnv = z.infer<typeof PublicEnvSchema>;
 
 /**
  * Validates and returns public ecosystem URLs and non-sensitive tracking IDs.
- * Development allows localhost defaults; staging/production require explicit environment URLs.
+ * Explicit NEXT_PUBLIC_*_URL vars always take precedence; initial Vercel deploys fall back
+ * to Vercel system URL env vars unless APP_ENV=production strictly enforces all 5 URLs.
  */
 export function getPublicEnv(defaultLocalSiteUrl = "http://localhost:3000"): PublicEnv {
   const appEnv = getAppEnvMode();
   const isDev = appEnv === "development";
+  const strictProd = process.env.APP_ENV === "production";
+  const vercelUrl = getVercelEnvUrl();
+
+  const resolvedSiteUrl =
+    emptyToUndefined(process.env.NEXT_PUBLIC_SITE_URL) ??
+    vercelUrl ??
+    (isDev ? defaultLocalSiteUrl : undefined);
+
+  const fallbackCrossSite = strictProd ? undefined : resolvedSiteUrl;
 
   return PublicEnvSchema.parse({
     appEnv,
-    siteUrl:
-      emptyToUndefined(process.env.NEXT_PUBLIC_SITE_URL) ??
-      (isDev ? defaultLocalSiteUrl : undefined),
+    siteUrl: resolvedSiteUrl,
     groupUrl:
       emptyToUndefined(process.env.NEXT_PUBLIC_GROUP_URL) ??
-      (isDev ? "http://localhost:3000" : undefined),
+      (isDev ? "http://localhost:3000" : fallbackCrossSite),
     consultantUrl:
       emptyToUndefined(process.env.NEXT_PUBLIC_CONSULTANT_URL) ??
-      (isDev ? "http://localhost:3001" : undefined),
+      (isDev ? "http://localhost:3001" : fallbackCrossSite),
     courierUrl:
       emptyToUndefined(process.env.NEXT_PUBLIC_COURIER_URL) ??
-      (isDev ? "http://localhost:3002" : undefined),
+      (isDev ? "http://localhost:3002" : fallbackCrossSite),
     transportUrl:
       emptyToUndefined(process.env.NEXT_PUBLIC_TRANSPORT_URL) ??
-      (isDev ? "http://localhost:3003" : undefined),
+      (isDev ? "http://localhost:3003" : fallbackCrossSite),
     gaMeasurementId: emptyToUndefined(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
     gscVerification: emptyToUndefined(process.env.NEXT_PUBLIC_GSC_VERIFICATION),
     whatsapp: {
@@ -118,4 +133,3 @@ export function getServerEnv(): ServerEnv {
     },
   });
 }
-
