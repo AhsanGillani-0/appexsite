@@ -1,0 +1,7 @@
+{
+  "extends": "@apex/config/tsconfig.library.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

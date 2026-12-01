@@ -1,0 +1,23 @@
+{
+  "name": "apex-royale-ecosystem",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:group": "turbo run dev --filter=@apex/group",
+    "dev:consultant": "turbo run dev --filter=@apex/consultant",
+    "dev:courier": "turbo run dev --filter=@apex/courier",
+    "dev:transport": "turbo run dev --filter=@apex/transport",
+    "validate-content": "node packages/content/src/validate-cli.ts",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13",
+    "typescript": "6.0.3"
+  }
+}

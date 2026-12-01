@@ -1,0 +1,29 @@
+# Dependencies & package stores
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+
+# Next.js & Turborepo
+.next/
+.turbo/
+out/
+build/
+dist/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Testing & audits
+playwright-report/
+test-results/
+.lighthouseci/
+lhci-report/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+pnpm-debug.log*
